@@ -15,6 +15,10 @@
 			return;
 		}
 
+		// Software / Hardware show the hero video full width with no reveal
+		// (body class from functions.php; CSS removes the clip-path and pin).
+		if (document.body.classList.contains("hero-full-width")) return;
+
 		var rows = document.querySelectorAll(".mask-reveal-row");
 		if (!rows.length) return;
 

@@ -65,6 +65,51 @@
 			gsap.set(pinContent, { x: slideStartX() });
 		}
 
+		// ── Internal pages: top-align slide 1's heading with the eyebrow ───────
+		// The builder places the heading row and the GET IN TOUCH label with
+		// separate, viewport-dependent offsets, so the heading drifts 45–220px
+		// below the label. Line up the top of the heading's capitals with the top
+		// of the label's capitals. Measured from the first line's baseline (zero-
+		// size probe) minus the glyph ascent, so line-height can't skew it, and
+		// applied as `translate` so layout and the pin maths are untouched.
+		var inkCtx = document.createElement("canvas").getContext("2d");
+		function inkTop(el) {
+			var cs = getComputedStyle(el);
+			var probe = document.createElement("span");
+			probe.style.cssText =
+				"display:inline-block;width:0;height:0;vertical-align:baseline";
+			el.insertBefore(probe, el.firstChild);
+			var baseline = probe.getBoundingClientRect().top;
+			el.removeChild(probe);
+			inkCtx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+			return baseline - inkCtx.measureText("C").actualBoundingBoxAscent;
+		}
+		function alignHeadingToEyebrow() {
+			var eyebrowEl = section.querySelector(".dot-nav");
+			var head =
+				pinContent &&
+				pinContent.children[0] &&
+				pinContent.children[0].querySelector("h1, .et_pb_module_heading");
+			if (isHome || !eyebrowEl || !head) return;
+			head.style.translate = "";
+			// Stacked mobile layout (a desktop→mobile resize lands here too).
+			if (window.innerWidth <= 980) return;
+			var labelText = eyebrowEl.querySelector(".label") || eyebrowEl;
+			var delta = inkTop(labelText) - inkTop(head);
+			head.style.translate = "0 " + Math.round(delta) + "px";
+		}
+		if (!isHome) {
+			alignHeadingToEyebrow();
+			var alignTimer;
+			window.addEventListener("resize", function () {
+				clearTimeout(alignTimer);
+				alignTimer = setTimeout(alignHeadingToEyebrow, 120);
+			});
+			if (document.fonts && document.fonts.ready) {
+				document.fonts.ready.then(alignHeadingToEyebrow);
+			}
+		}
+
 		// Mask size range (matches _components.scss fallback → user-specified max)
 		var W_START = 650,
 			W_END = 2980;
@@ -170,6 +215,46 @@
 						},
 					},
 				});
+			}
+
+			// ── GET IN TOUCH eyebrow (internal pages) ──────────────────────────────
+			// It stays put while the slides travel left, so slide 1's heading would
+			// run straight over it. Fade it out, scrubbed (scrolling back up fades
+			// it in again), finishing just before the heading's left edge reaches
+			// the label's right edge. That scroll distance is measured per viewport:
+			// heading gap ÷ total slide travel × pin length.
+			var eyebrow = !isHome && section.querySelector(".dot-nav");
+			var heading1 =
+				pinContent &&
+				pinContent.children[0] &&
+				pinContent.children[0].querySelector("h1, .et_pb_module_heading");
+			if (eyebrow && heading1) {
+				var eyebrowFadeEnd = function () {
+					var travel = slideStartX() - slideEndX();
+					// Heading's left edge at pin start (slideStartX centres its box).
+					var headLeft =
+						(window.innerWidth - heading1.getBoundingClientRect().width) / 2;
+					var gap = headLeft - eyebrow.getBoundingClientRect().right;
+					var reach = travel > 0 ? (gap / travel) * END_DISTANCE : 0;
+					// Done well before contact (the estimate runs a bit long on wide
+					// screens); never shorter than 120px of scroll.
+					return "+=" + Math.max(120, reach * 0.6);
+				};
+				gsap.fromTo(
+					eyebrow,
+					{ opacity: 1 },
+					{
+						opacity: 0,
+						ease: "none",
+						scrollTrigger: {
+							trigger: "#section8",
+							start: "top top",
+							end: eyebrowFadeEnd,
+							scrub: true,
+							invalidateOnRefresh: true,
+						},
+					},
+				);
 			}
 
 			ScrollTrigger.refresh();

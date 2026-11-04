@@ -99,12 +99,23 @@ function innotech_enqueue_animation_scripts() {
     ));
 
     // ── ES module — must stay a separate <script type="module"> (see filter) ───
-    wp_enqueue_script('liquid-background', $theme_uri . '/js/min/liquid-background.min.js', array(), '1.0.1', true);
+    wp_enqueue_script('liquid-background', $theme_uri . '/js/min/liquid-background.min.js', array(), '1.0.2', true);
     wp_localize_script('liquid-background', 'innotechTheme', array(
         'themeUrl' => $theme_uri,
     ));
 }
 add_action('wp_enqueue_scripts', 'innotech_enqueue_animation_scripts');
+
+// Software / Hardware / Industries (one shared template): the hero video runs
+// full width from load, with no scroll-driven mask reveal
+// (see scss/_mask-reveal.scss, js/mask-reveal.js).
+function innotech_full_width_hero_body_class($classes) {
+    if (is_page(array('software', 'hardware', 'industries'))) {
+        $classes[] = 'hero-full-width';
+    }
+    return $classes;
+}
+add_filter('body_class', 'innotech_full_width_hero_body_class');
 
 // Add module type to liquid-background script
 function innotech_add_module_type($tag, $handle, $src) {

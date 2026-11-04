@@ -703,6 +703,33 @@ body:not(.home) #section8 {
 			margin-left: clamp(-120px, calc(657.2px - 40vw), -68.8px) !important;
 		}
 	}
+}
+
+// The builder gives this section a fixed min-height:820px and the pin freezes
+// it at that height, so on any taller screen the pinned slide stops short and
+// a band of bare background shows underneath until the pin releases (260px at
+// 1080 tall). Fill the viewport instead; 820px stays the floor so shorter
+// screens render exactly as before. Mobile stacks the content (height:auto).
+@media only screen and (min-width: 981px) {
+	body:not(.home) #section8 {
+		min-height: max(820px, 100vh);
+
+		// The swirl photo is only 1920×926 at natural size, so in a taller section
+		// it leaves bare strips above and below once the mask zooms out.
+		&::before {
+			background-size: cover;
+		}
+
+		// Slide 1 heading: the pin start centres its box on the viewport (and the
+		// swirl behind it); centre the lines inside the box too so the text sits
+		// on the swirl instead of hugging the box's left edge.
+		.pin-content-wrapper h1.et_pb_module_heading {
+			text-align: center !important;
+		}
+	}
+}
+
+body:not(.home) #section8 {
 
 	.innotech-nested-container {
 		// was 1.9fr 2.5fr 0.5fr — col 1 held the (now hidden) duplicate title
@@ -737,13 +764,18 @@ body:not(.home) #section8 {
 	// Sliding heading: the builder module ships 30px/500 here while the
 	// homepage §8 heading uses the site's h1 scale — match it. The shared
 	// .pin-content-wrapper rule caps h1 at 30% width, which folds this longer
-	// heading into a six-line tower at 100px — give it half the slide instead
-	// (~3 lines, like the mockup).
+	// heading into a six-line tower at 100px. 50% still stranded single words
+	// ("for") on their own line at laptop widths, so give it 75% of the slide
+	// (capped so ultrawide screens don't run it into two long lines) and
+	// balance the wrap: 3 lines of 3 words from ~1600px, 4 lines of 2 words
+	// below — never a lone short word.
 	.pin-content-wrapper h1.et_pb_module_heading {
 		font-size: clamp(40px, 5vw + 20px, 100px) !important;
 		font-weight: 400;
 		line-height: 1em !important;
-		width: 50%;
+		width: 75%;
+		max-width: 1152px;
+		text-wrap: balance;
 	}
 }
 

@@ -34,3 +34,80 @@
 		will-change: auto;
 	}
 }
+
+// Software / Hardware / Industries — hero video full width on load, no scroll
+// animation. (`hero-full-width` body class: functions.php; mask-reveal.js skips
+// these.)
+// Media is full-bleed from the top of the page (the fixed header overlays it)
+// and one screen tall, cropped with object-fit rather than letterboxed.
+@media (min-width: 768px) {
+	body.hero-full-width {
+		// .et_pb_section doubled up to beat the page-id padding-top rule in
+		// _responsive.scss (which is imported later).
+		.et_pb_section.et_pb_section_0_tb_body {
+			padding-top: 0 !important;
+		}
+
+		// Breathing room between the full-bleed video and the first content
+		// section. Padding on the (black-based) section below, not on the hero
+		// section, so the gap isn't filled by the hero's background image.
+		.et_pb_section.et_pb_section_1_tb_body {
+			padding-top: 80px !important;
+		}
+
+		.mask-reveal-row {
+			width: 100% !important;
+			max-width: none !important;
+			padding: 0 !important;
+			margin: 0 !important;
+
+			.mask-reveal {
+				clip-path: none !important;
+				will-change: auto;
+				width: 100%;
+
+				.et_pb_video_box,
+				video {
+					width: 100%;
+				}
+
+				video {
+					// !important: Divi forces `.et_pb_video_box video {height: auto}`.
+					height: 100vh !important;
+					min-height: 560px;
+					object-fit: cover;
+				}
+
+				// Legibility: the white nav / heading sit on bright footage, so
+				// dim the video a touch and darken the top edge under the header.
+				&::after {
+					content: "";
+					position: absolute;
+					inset: 0;
+					z-index: 2;
+					pointer-events: none;
+					background:
+						// Top fade runs ~400px so it still covers the nav when the
+						// WP admin bar (32px) pushes the header down.
+						linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0, rgba(0, 0, 0, 0.6) 200px, rgba(0, 0, 0, 0) 400px),
+						rgba(0, 0, 0, 0.35);
+				}
+			}
+
+			// Without the clip-path isolating it, Divi's video box (z-index 1)
+			// would paint over the heading — lift the heading above the video
+			// and its overlay, and pin the scroll cue to the bottom of the video.
+			.et_pb_heading_0_tb_body {
+				z-index: 3;
+			}
+
+			.innotech_mouse_animation {
+				position: absolute !important;
+				left: 0;
+				right: 0;
+				bottom: 24px;
+				z-index: 3;
+			}
+		}
+	}
+}

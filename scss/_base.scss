@@ -320,6 +320,24 @@ body {
 	}
 }
 
+// Header logo: one size on every page and screen. The 160px width lives only in
+// Divi's generated per-page CSS, and some pages' cached CSS lacks it — there the
+// module sizes to its content (320px, or squeezed to 52–92px by the grid below
+// 1024px) instead of the 160px the home page gets. Pin it here.
+.et_pb_image_0_tb_header {
+	width: 160px !important;
+	max-width: 160px !important;
+	flex: 0 0 160px;
+
+	.et_pb_image_wrap,
+	.et_pb_image_wrap img {
+		display: block;
+		width: 100% !important;
+		max-width: 100%;
+		height: auto;
+	}
+}
+
 // Button pulsating glow effect
 @keyframes pulseGlow {
 	0%,
@@ -577,23 +595,8 @@ body {
 	}
 }
 
-.liquid-background-canvas {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	z-index: 0;
-	pointer-events: none;
-	// Hero background brightness: <1 darker, >1 lighter.
-	filter: brightness(1.25);
-}
-
-#section1 > *:not(.liquid-background-canvas) {
-	position: relative;
-	z-index: 1;
-}
-
+// Hero background (photo + connecting dots): layout styles are injected by
+// js/liquid-background.js so a stale cached stylesheet cannot break it.
 
 footer nav ul#menu-footer-menu {
     align-items: center !important;
