@@ -1,0 +1,128 @@
+// Fixes from the "InnoTECHT: Internal QA" sheet (December 2026).
+
+// ── Fonts: homepage 3D carousel ──────────────────────────────────────────
+// The innotech-3d-slider plugin hardcodes Arial. Overridden here so the plugin
+// does not need re-uploading; the extra `div` beats the plugin's single class.
+div.innotech-3ds-container {
+	.innotech-3ds-title,
+	.innotech-3ds-subtitle,
+	.innotech-3ds-learnmore,
+	button,
+	a {
+		font-family: "Lexend", Helvetica, Arial, sans-serif;
+	}
+}
+
+// ── Blog child: category, date and reading time ──────────────────────────
+.innotech-post-meta-acf__cats,
+.innotech-post-meta-acf__date,
+.innotech-post-meta-acf__read {
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-weight: 300;
+}
+
+@media (min-width: 981px) {
+	body.single-post .row-post-container .innotech-post-meta-acf__date,
+	body.single-post .row-post-container .innotech-post-meta-acf__read {
+		text-align: right;
+	}
+}
+
+// ── Child software/hardware: hero gallery inside the page edges ──────────
+// Same side offset as the header logo and the left-hand dot labels.
+body.single-showcase .product-showcase-slider {
+	width: auto;
+	margin: 0 min(4vw, 60px);
+}
+
+// ── Child software/hardware: second paragraph sits at the card bottom ────
+@media (min-width: 981px) {
+	body.single-showcase .showcase-color-box {
+		.et_pb_text:only-child {
+			flex: 1 0 auto;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.et_pb_text:only-child .et_pb_text_inner {
+			flex: 1 0 auto;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.et_pb_text:only-child .et_pb_text_inner > p:last-child:not(:first-child) {
+			margin-top: auto;
+			padding-top: 1.5em;
+		}
+	}
+}
+
+// ── Small headings: oversized gap under in-flow dot labels ───────────────
+// The next row's top padding was built to clear an absolutely-positioned
+// label. _base.scss returns the label row to normal flow in this range, so
+// that padding now doubles up (About, Join our team, Contact location).
+// Child combinators only inside :has() — see the cleanCSS note in _base.scss.
+@media (min-width: 981px) and (max-width: 1799px) {
+	.et_pb_row:has(> .et_pb_column:not([class*="_tb_body"]) > .innotech-dot-label-module)
+		+ .et_pb_row {
+		padding-top: 16px !important;
+	}
+}
+
+// ── Blog child: "More to read" heading and link ───────────────────
+@media (min-width: 981px) {
+	body.single-post #section9 {
+		// Link bottom-aligns with the heading instead of dropping below it.
+		.et_pb_row_4_tb_body {
+			display: flex;
+			align-items: flex-end;
+		}
+
+		.et_pb_row_4_tb_body .et_pb_text {
+			margin-top: 0 !important;
+		}
+	}
+}
+
+// ── Child software/hardware: "Video" label level with "Play Full Video" ───
+@media (min-width: 981px) {
+	body.single-showcase .et_pb_section_9_tb_body .innotech-dot-label-module {
+		top: 22px;
+	}
+}
+
+// ── Footer: vertical spacing per Figma ───────────────────────────────────
+// Measured on the 1440px-content design. Replaces the builder's percentage
+// margins so the gaps are exact at >=1536px and scale down below that.
+@media (min-width: 981px) {
+	footer {
+		// Tagline -> logo.
+		.et_pb_text_0_tb_footer {
+			margin-bottom: 0 !important;
+		}
+
+		.et_pb_image_0_tb_footer {
+			margin-top: min(139px, 9.05vw) !important;
+		}
+
+		// Menu -> divider.
+		.et_pb_column_1_tb_footer {
+			row-gap: 0 !important;
+		}
+
+		.et_pb_menu_0_tb_footer {
+			margin-bottom: min(309px, 20.1vw) !important;
+		}
+
+		// Divider -> copyright row.
+		.et_pb_nested_container_0_tb_footer {
+			padding-top: 59px !important;
+		}
+
+		// Space under the logo and copyright row.
+		.et_pb_section_0_tb_footer {
+			padding-bottom: min(45px, 2.9vw) !important;
+		}
+	}
+}
